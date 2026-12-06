@@ -26,9 +26,15 @@ Plugins are installed by people who trust them with a repository, and sometimes 
 
 - secret patterns: `-----BEGIN ... PRIVATE KEY-----`, `AKIA…` (AWS), GitHub tokens, `token=`/`secret=`/`password=` with a non-empty value, etc.;
 - absolute paths: `/Users/`, `/home/`, `C:\`;
-- reaching outside the directory: `..` in `source`.
+- reaching outside the directory: `..` in `source`;
+- invisible Unicode: tag characters, zero-width, bidi controls (they can hide instructions from a reviewer);
+- binary files in a plugin (`.pyc`, `.so`, `.exe`, `.wasm`, …): they cannot be reviewed in a PR.
+
+It also checks content: `SKILL.md` `name` matches its folder, skill and agent descriptions exist, every skill an agent preloads comes from the plugin itself or a declared dependency, and every plugin has a README and a CHANGELOG entry for its version.
 
 Together with `claude plugin validate . --strict` (manifest shape), this is a required gate on every PR.
+
+The linter is a floor, not a review: skill scanners have been bypassed with padding, bytecode and "corporate configuration" wording. A human still reads every file a PR adds, including what runs outside the sandbox (hooks, MCP servers, `bin/`, scripts). `security-kit:plugin-vetting` is the checklist; `security-kit:skill-inspector` runs a static scanner.
 
 ## Fork PRs
 

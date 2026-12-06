@@ -81,3 +81,22 @@ Each is registered as its own entry in `.claude-plugin/marketplace.json`. The `d
   { "name": "engineering-practices", "version": "^1.0.0" }
 ]
 ```
+
+## Added after lesson 8: Laravel/Vue pipelines and kits
+
+The four plugins above are what lesson 8 builds. The catalog later gained two Spec-Driven pipelines for a Laravel + Vue product and five standalone kits. The pipelines share three dependencies, so a fix in `review-gate` reaches both.
+
+```mermaid
+graph TD
+  classDef consumer fill:#4c1d95,stroke:#c4b5fd,color:#fff,rx:8,ry:8;
+  classDef dep fill:#1e293b,stroke:#7dd3fc,color:#fff,rx:8,ry:8;
+  W1["<b>sdd-workflow-1</b> · an agent per stage"]:::consumer
+  W2["<b>sdd-workflow-2</b> · main session + implementer + reviewer"]:::consumer
+  LV["<b>laravel-vue-skills</b>"]:::dep
+  RG["<b>review-gate</b>"]:::dep
+  LG["<b>sdd-ledger</b>"]:::dep
+  W1 --> LV & RG & LG
+  W2 --> LV & RG & LG
+```
+
+Kits with no dependencies: `presentation-kit`, `demo-video-kit`, `productivity-kit`, `seo-kit`, `security-kit`.

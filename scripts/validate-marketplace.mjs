@@ -2,7 +2,8 @@
 // Structural linter for the dev-digest-ai-marketplace catalog.
 // Dependency-free (Node built-ins only). Covers cross-file consistency that
 // `claude plugin validate` does not: source-path existence, name matching,
-// CODEOWNERS coverage, and a secrets / absolute-path scan across plugin files.
+// CODEOWNERS coverage, a secrets / absolute-path / hidden-Unicode / binary scan, skill and agent
+// frontmatter, skill references against dependencies, README and CHANGELOG per plugin, version bumps.
 // Exits non-zero on any error. Passes cleanly on an empty `plugins: []`.
 
 import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
@@ -143,6 +144,10 @@ function isDummyCredential(v) {
   if (/^(password|passwd|secret|token|changeme|example|sample|dummy|test|placeholder|redacted|your|foo|bar|hunter2)/i.test(v)) return true;
   return false;
 }
+// Invisible characters can hide instructions from a human reviewer (tag chars, zero-width, bidi controls).
+const HIDDEN_UNICODE = /[\u{E0000}-\u{E007F}\u200B-\u200D\u2060\uFEFF\u202A-\u202E\u2066-\u2069]/u;
+// Compiled or binary files cannot be reviewed in a PR.
+const BINARY_EXT = new Set(['.dll', '.exe', '.so', '.dylib', '.pyc', '.pyo', '.wasm', '.class', '.jar', '.bin']);
 const ABS_PATH = [/\/Users\//, /\/home\/[a-z]/, /[A-Za-z]:\\\\/];
 const TEXT_EXT = new Set(['.md', '.json', '.js', '.mjs', '.ts', '.sh', '.yml', '.yaml', '.txt', '.py', '']);
 
@@ -157,6 +162,7 @@ function walk(dir) {
     if (entry.name === '.gitkeep') continue;
     const dot = entry.name.lastIndexOf('.');
     const ext = dot >= 0 ? entry.name.slice(dot) : '';
+    if (BINARY_EXT.has(ext.toLowerCase())) { err(`${relative(ROOT, full)}: binary file in a plugin (ship source, not ${ext})`); continue; }
     if (!TEXT_EXT.has(ext)) continue;
     let content;
     try { content = readFileSync(full, 'utf8'); } catch { continue; }
@@ -168,9 +174,76 @@ function walk(dir) {
       const cred = line.match(CRED_RE);
       if (cred && !PLACEHOLDER.test(line) && !isDummyCredential(cred[3]))
         err(`${rel}:${n + 1}: possible hardcoded credential`);
+      if (HIDDEN_UNICODE.test(line)) err(`${rel}:${n + 1}: invisible Unicode character (possible hidden instruction)`);
       for (const re of ABS_PATH)
         if (re.test(line)) err(`${rel}:${n + 1}: absolute path (use \${CLAUDE_PLUGIN_ROOT})`);
     });
+  }
+}
+
+// ---------- 6. content: frontmatter, skill references, dependencies, docs ----------
+// `claude plugin validate` checks the manifest's shape; these check what an agent will actually load.
+// Minimal frontmatter reader: top-level `key: value`, block scalars (>-, |) and `- item` lists.
+function frontmatter(text) {
+  const m = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
+  if (!m) return null;
+  const out = {}; let key = null;
+  for (const raw of m[1].split('\n')) {
+    const line = raw.replace(/\s+#.*$/, '');
+    const kv = /^([A-Za-z][\w-]*):\s*(.*)$/.exec(line);
+    if (kv) { key = kv[1]; const v = kv[2].trim(); out[key] = /^[>|][+-]?$/.test(v) ? '' : v.replace(/^["']|["']$/g, ''); if (v === '') out[key] = []; continue; }
+    if (!key) continue;
+    const item = /^\s+-\s+(.+)$/.exec(line);
+    if (item && Array.isArray(out[key])) { out[key].push(item[1].trim()); continue; }
+    if (/^\s+\S/.test(line) && typeof out[key] === 'string') out[key] = (out[key] + ' ' + line.trim()).trim();
+    else if (/^\s+\S/.test(line) && Array.isArray(out[key]) && !out[key].length) out[key] = line.trim();
+  }
+  return out;
+}
+const list = (v) => Array.isArray(v) ? v : (typeof v === 'string' && v ? v.replace(/^\[|\]$/g, '').split(',').map((x) => x.trim()).filter(Boolean) : []);
+const skillsOf = (name) => { const d = join(ROOT, 'plugins', name, 'skills'); return existsSync(d) ? readdirSync(d).filter((x) => existsSync(join(d, x, 'SKILL.md'))) : []; };
+
+for (const p of plugins) {
+  if (!p || typeof p.source !== 'string' || !seen.has(p.name)) continue;
+  const name = p.name, dir = join(ROOT, p.source);
+  let manifest; try { manifest = JSON.parse(readFileSync(join(dir, '.claude-plugin', 'plugin.json'), 'utf8')); } catch { continue; }
+  // dependencies: "plugin", "plugin@marketplace" or "plugin@marketplace@range"; local ones must exist in this catalog
+  const deps = new Set();
+  for (const d of list(manifest.dependencies)) {
+    const [dn, dm] = String(typeof d === 'object' ? d.name : d).split('@');
+    deps.add(dn);
+    if ((!dm || dm === mp.name) && !seen.has(dn)) err(`plugins/${name}: dependency "${dn}" is not in this marketplace`);
+  }
+  if (!existsSync(join(dir, 'README.md'))) err(`plugins/${name}: README.md is missing`);
+  const cl = join(dir, 'CHANGELOG.md');
+  if (!existsSync(cl)) err(`plugins/${name}: CHANGELOG.md is missing`);
+  else if (manifest.version && !new RegExp(`^##\\s+\\[?${manifest.version.replace(/\./g, '\\.')}\\]?`, 'm').test(readFileSync(cl, 'utf8')))
+    err(`plugins/${name}: CHANGELOG.md has no "## ${manifest.version}" entry`);
+
+  const own = skillsOf(name);
+  for (const sk of own) {
+    const rel = `plugins/${name}/skills/${sk}/SKILL.md`;
+    const fm = frontmatter(readFileSync(join(dir, 'skills', sk, 'SKILL.md'), 'utf8'));
+    if (!fm) { err(`${rel}: no frontmatter`); continue; }
+    if (fm.name !== sk) err(`${rel}: name "${fm.name}" must match its folder "${sk}"`);
+    const desc = typeof fm.description === 'string' ? fm.description : '';
+    if (!desc) err(`${rel}: description is required (it decides when the skill runs)`);
+    else if (desc.length > 1024) err(`${rel}: description is ${desc.length} chars, max 1024`);
+  }
+  const agentsDir = join(dir, 'agents');
+  if (existsSync(agentsDir)) for (const f of readdirSync(agentsDir).filter((x) => x.endsWith('.md'))) {
+    const rel = `plugins/${name}/agents/${f}`;
+    const fm = frontmatter(readFileSync(join(agentsDir, f), 'utf8'));
+    if (!fm) { err(`${rel}: no frontmatter`); continue; }
+    if (!fm.name) err(`${rel}: name is required`);
+    if (!fm.description) err(`${rel}: description is required`);
+    // a skill an agent preloads must ship with this plugin or a declared dependency; otherwise it works only
+    // on the author's machine, where the skill happens to be installed
+    for (const ref of list(fm.skills)) {
+      const [pl, sk] = ref.includes(':') ? ref.split(':') : [name, ref];
+      if (pl !== name && !deps.has(pl)) err(`${rel}: skill "${ref}" comes from "${pl}", which is not in plugin.json dependencies (a transitive one may disappear)`);
+      else if (seen.has(pl) && !skillsOf(pl).includes(sk)) err(`${rel}: skill "${ref}" does not exist in plugins/${pl}/skills/`);
+    }
   }
 }
 
@@ -187,7 +260,7 @@ if (baseSha && seen.size) {
       if (!touched) continue;
       const mfRel = `${prefix}.claude-plugin/plugin.json`;
       let baseVer = null;
-      try { baseVer = JSON.parse(execSync(`git show ${baseSha}:${mfRel}`, { encoding: 'utf8' })).version; }
+      try { baseVer = JSON.parse(execSync(`git show ${baseSha}:${mfRel}`, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })).version; }
       catch { baseVer = null; } // new plugin — nothing to compare
       if (baseVer !== null) {
         const curVer = JSON.parse(readFileSync(join(ROOT, mfRel), 'utf8')).version;
