@@ -103,6 +103,12 @@
       "source": "./plugins/playwright-mcp",
       "description": "Playwright MCP server, pinned and isolated: gives the agent a browser to open and check a running app.",
       "category": "development"
+    },
+    {
+      "name": "ui-review",
+      "source": "./plugins/ui-review",
+      "description": "Review a changed screen against the UI kit and open it in a real browser. Depends on ui-platform and playwright-mcp.",
+      "category": "review"
     }
   ],
   "renames": {
