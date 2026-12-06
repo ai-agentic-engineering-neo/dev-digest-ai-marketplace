@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "playwright-mcp",
+  "version": "1.0.0",
+  "description": "Gives the agent a browser: the Playwright MCP server, pinned to one version, headless and isolated. Other plugins depend on it to open and check a running app.",
+  "author": { "name": "burnjohn" },
+  "repository": "https://github.com/ai-agentic-engineering-neo/dev-digest-ai-marketplace",
+  "keywords": ["mcp", "playwright", "browser", "ui-check"]
+}

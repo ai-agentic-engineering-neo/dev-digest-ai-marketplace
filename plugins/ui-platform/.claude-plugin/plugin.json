@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "ui-platform",
+  "version": "1.0.0",
+  "description": "UI platform of a Vue 2.7 reporting app as a skill: the report kit components, design tokens and the rules every screen follows. Shared by every product that uses the kit.",
+  "author": { "name": "burnjohn" },
+  "repository": "https://github.com/ai-agentic-engineering-neo/dev-digest-ai-marketplace",
+  "keywords": ["ui", "ui-kit", "design-system", "vue", "tokens"]
+}

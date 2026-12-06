@@ -91,6 +91,18 @@
       "source": "./plugins/security-kit",
       "description": "Security checks for AI agent setups: Rule of Two audit, plugin/skill/MCP vetting with NVIDIA SkillSpector, secrets in agent session history.",
       "category": "security"
+    },
+    {
+      "name": "ui-platform",
+      "source": "./plugins/ui-platform",
+      "description": "UI platform of a Vue 2.7 reporting app as a skill: report kit components, design tokens and screen rules.",
+      "category": "development"
+    },
+    {
+      "name": "playwright-mcp",
+      "source": "./plugins/playwright-mcp",
+      "description": "Playwright MCP server, pinned and isolated: gives the agent a browser to open and check a running app.",
+      "category": "development"
     }
   ],
   "renames": {
