@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "ui-review",
+  "version": "1.0.0",
+  "description": "Reviews changed Vue screens against the UI kit: reads ui-platform:ui-kit, takes the diff of changed .vue files from main, opens the screen in a browser through Playwright MCP, takes a screenshot and writes a Must / Should report.",
+  "author": { "name": "burnjohn" },
+  "repository": "https://github.com/burnjohn/dev-digest-ai-marketplace",
+  "keywords": ["ui", "review", "vue", "ui-kit", "playwright", "screenshot"],
+  "dependencies": [
+    "ui-platform@dev-digest-ai-marketplace@^1.0.0",
+    "playwright-mcp@dev-digest-ai-marketplace@^1.0.0"
+  ]
+}

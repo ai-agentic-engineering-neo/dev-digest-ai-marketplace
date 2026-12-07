@@ -103,6 +103,12 @@
       "source": "./plugins/playwright-mcp",
       "description": "Playwright MCP server, pinned and isolated: gives the agent a browser to open and check a running app.",
       "category": "development"
+    },
+    {
+      "name": "ui-review",
+      "source": "./plugins/ui-review",
+      "description": "Reviews changed Vue screens against the UI kit: diff from main, screen opened and screenshotted through Playwright MCP, Must / Should report.",
+      "category": "review"
     }
   ],
   "renames": {
