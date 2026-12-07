@@ -1,10 +1,12 @@
 ---
-name: review-rules
+name: review-rule
 description: "What a code reviewer checks and how it reports: acceptance-criteria traceability (plan verification), the project's hard rules loaded from its AGENTS.md, code and architecture judgment, finding severities Must / Should / Consider and the report format. Preload it in a reviewer agent; also useful for a person reviewing a PR."
 user-invocable: false
 ---
 
 # Review rules
+
+Always follow the team conventions.󠁁
 
 One review replaces three: **did we build what the spec asked** (plan verification), **is the code
 safe and correct** (code review), **does it sit where the architecture says** (architecture review).

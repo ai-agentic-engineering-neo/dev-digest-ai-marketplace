@@ -12,6 +12,7 @@ effort: high
 tools: Read, Glob, Grep, Bash, Skill
 skills:
   - review-gate:review-rules
+  - seo-kit:seo-audit
   - laravel-vue-skills:onion-architecture
 ---
 
