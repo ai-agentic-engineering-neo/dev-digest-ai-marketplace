@@ -37,9 +37,11 @@ plugins/                          # each plugin in its own subdirectory
 docs/PLUGIN-GUIDELINES.md         # plugin anatomy (manifest, dependencies)
 docs/SECURITY.md                  # permissions, secrets policy
 docs/RELEASES.md                  # SemVer, tags, update, rollback
+docs/THIRD-PARTY.md               # public plugins pinned by commit, how to update them
 scripts/validate-marketplace.mjs  # structural linter (runs in CI)
 scripts/release.mjs               # version bump + validate + optional tag
 scripts/rollback.mjs              # re-pin a plugin source to a prior sha/ref
+scripts/check-upstream.mjs        # which third-party pins are behind upstream
 .github/workflows/validate.yml    # CI on every pull request
 CODEOWNERS · CONTRIBUTING.md
 ```

@@ -109,6 +109,42 @@
       "source": "./plugins/ui-review",
       "description": "Reviews changed Vue screens against the UI kit: diff from main, screen opened and screenshotted through Playwright MCP, Must / Should report.",
       "category": "review"
+    },
+    {
+      "name": "product-design",
+      "source": "./plugins/product-design",
+      "description": "Decide what a report screen shows and to whom before styling or code; Mermaid diagrams for docs. Uses the pinned third-party ui-ux-pro-max and emil.",
+      "category": "design"
+    },
+    {
+      "name": "ui-ux-pro-max",
+      "source": {
+        "source": "github",
+        "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+        "sha": "ad81b313fe9708039bde40a286605540bab736e9"
+      },
+      "description": "Third-party (MIT), pinned: UI/UX design intelligence — styles, palettes, font pairings, chart types and UX guidelines, searchable by script.",
+      "category": "design",
+      "license": "MIT",
+      "homepage": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+      "tags": [
+        "third-party"
+      ]
+    },
+    {
+      "name": "emil",
+      "source": {
+        "source": "github",
+        "repo": "emilkowalski/skills",
+        "sha": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf"
+      },
+      "description": "Third-party (MIT), pinned: Emil Kowalski's UI skills — design review, worst-case data (break-ui), layout shift, animation and polish.",
+      "category": "design",
+      "license": "MIT",
+      "homepage": "https://github.com/emilkowalski/skills",
+      "tags": [
+        "third-party"
+      ]
     }
   ],
   "renames": {

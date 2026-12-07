@@ -66,6 +66,13 @@ Example:
 - Reference dependency components **namespaced**: `engineering-practices:react-best-practices`, `research-tools:researcher`. Replace bare names with namespaced ones during extraction.
 - Pin dependency versions with constraints (e.g. `^1.0.0`) so the installer can show the full dependency graph before confirmation.
 
+## Third-party plugins
+
+- A public plugin we use as is goes into `marketplace.json` as an object `source` pinned to a full commit `sha`,
+  marked `"tags": ["third-party"]`, with `license` and `homepage`, and listed in [`THIRD-PARTY.md`](./THIRD-PARTY.md).
+- A public skill we change is copied into our plugin with a `THIRD_PARTY.md` (source, commit, license, changes).
+- `npm run check:upstream` shows which pins are behind; a bump is a reviewed PR.
+
 ## Before a PR
 
 ```bash

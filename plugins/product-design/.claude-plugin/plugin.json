@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "product-design",
+  "version": "1.0.0",
+  "description": "Decide what a report screen shows and to whom before anyone styles or codes it (product-designer), and draw docs diagrams in Mermaid (mermaid-diagram). Uses the pinned third-party ui-ux-pro-max and emil plugins for the look and the edge states.",
+  "author": { "name": "burnjohn" },
+  "repository": "https://github.com/burnjohn/dev-digest-ai-marketplace",
+  "keywords": ["product-design", "ux", "dashboard", "charts", "personas", "mermaid", "diagrams"],
+  "dependencies": [
+    "ui-platform@dev-digest-ai-marketplace@^1.0.0",
+    "ui-ux-pro-max@dev-digest-ai-marketplace@^2.15.0",
+    "emil@dev-digest-ai-marketplace"
+  ]
+}
